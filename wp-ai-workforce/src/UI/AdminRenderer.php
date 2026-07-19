@@ -1462,8 +1462,8 @@ class AdminRenderer {
 		$display_title = $this->settings->get( 'platform_title', 'Nexus AI' );
 
 		// Load dynamic pricing and base configurations from settings
-		$pro_price    = get_option( 'nexus_plan_pro_price', '497.00' );
-		$agency_price = get_option( 'nexus_plan_agency_price', '997.00' );
+		$pro_price    = get_option( 'nexus_plan_pro_price', '197.00' );
+		$agency_price = get_option( 'nexus_plan_agency_price', '497.00' );
 		$currency     = get_option( 'nexus_payment_currency', 'USD' );
 		$symbol       = $currency === 'EUR' ? '€' : ($currency === 'GBP' ? '£' : '$');
 		?>
@@ -1579,7 +1579,12 @@ class AdminRenderer {
 								<td class="py-4 px-2 font-mono">#INV-88291</td>
 								<td class="py-4 px-2"><?php echo date('M d, Y'); ?></td>
 								<td class="py-4 px-2 text-[#1e293b] font-bold">$<?php
-									$prices = ['starter' => '197.00', 'pro' => '497.00', 'agency' => '997.00'];
+									$prices = [
+										'starter'    => '0.00',
+										'pro'        => $pro_price,
+										'agency'     => $agency_price,
+										'enterprise' => '997.00'
+									];
 									echo $prices[$active_plan] ?? '0.00';
 								?></td>
 								<td class="py-4 px-2 text-green-500 font-bold uppercase text-[10px]">Paid</td>

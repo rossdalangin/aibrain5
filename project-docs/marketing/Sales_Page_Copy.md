@@ -53,9 +53,9 @@ Stop acting as the middleman. Start an AI Meeting and watch your team solve prob
 ---
 
 ## Tiered Pricing for Serious Growth
-- **Pro ($197/mo):** 15 Agents, Advanced RAG Engine, Multi-Model Access, Image Gen.
-- **Agency ($997/mo):** Unlimited Agents, Full White-Labeling, Public Chat Widget, Strategic Archive.
-- **Enterprise (Custom):** Custom SLA, On-Premise Training, Local Ollama Hosting, Dedicated Support.
+- **Pro ($197/mo):** 10 Agents, Advanced RAG Engine, Multi-Model Access, Image Gen.
+- **Agency ($497/mo):** 100 Agents, Full White-Labeling, Public Chat Widget, Strategic Archive.
+- **Enterprise ($997/mo):** Unlimited Agents, Custom SLA, On-Premise Training, Local Ollama Hosting, Dedicated Support.
 
 ### Call to Action:
 **[Secure Your AI Workforce Now - 14 Day Risk-Free Trial]**

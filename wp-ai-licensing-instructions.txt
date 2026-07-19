@@ -17,8 +17,8 @@ Enterprise). You can change their prices and metrics directly from the admin:
 2. Go to: Nexus AI > License & Payments (or admin.php?page=nexus-ai-licensing).
 3. Click on the "Pricing & Gateways" tab.
 4. Locate the pricing inputs:
-   - "Pro Plan Monthly Price ($)" (Default is 497.00)
-   - "Agency Plan Monthly Price ($)" (Default is 997.00)
+   - "Pro Plan Monthly Price ($)" (Default is 197.00)
+   - "Agency Plan Monthly Price ($)" (Default is 497.00)
 5. Update the prices to your preferred rates and select your preferred Base Currency
    (USD, EUR, or GBP) from the dropdown.
 6. Click "Save Gateway & Pricing Configuration" to secure and apply changes.
