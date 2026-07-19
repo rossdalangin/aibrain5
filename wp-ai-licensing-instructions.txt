@@ -19,6 +19,7 @@ Enterprise). You can change their prices and metrics directly from the admin:
 4. Locate the pricing inputs:
    - "Pro Plan Monthly Price ($)" (Default is 197.00)
    - "Agency Plan Monthly Price ($)" (Default is 497.00)
+   - "Enterprise Plan Monthly Price ($)" (Default is 997.00)
 5. Update the prices to your preferred rates and select your preferred Base Currency
    (USD, EUR, or GBP) from the dropdown.
 6. Click "Save Gateway & Pricing Configuration" to secure and apply changes.
@@ -104,6 +105,30 @@ their automated email inbox), they can activate it on their site:
    - Pro Tier: Unlocks up to 10 active agents.
    - Agency Tier: Unlocks up to 100 active agents.
    - Enterprise Tier: Unlocks unlimited active agents and vector modules.
+
+--------------------------------------------------------------------------------
+6B. ENTERPRISE PRICING MANAGEMENT & FULFILLMENT
+--------------------------------------------------------------------------------
+Enterprise-level clients often require custom billing rates, dedicated support SLAs,
+and specialized multi-agent parameters (such as Pinecone / Weaviate vector DB).
+Here is how administrators manage and fulfill Enterprise subscriptions:
+
+1. MANAGING ENTERPRISE PRICING:
+   - Go to Nexus AI > License & Payments > Pricing & Gateways tab.
+   - Edit the "Enterprise Plan Monthly Price ($)" input.
+   - Click "Save Gateway & Pricing Configuration".
+   - Both your settings dashboard and the Client Billing Page (Plans & Billing)
+     will automatically synchronize and render this pricing rate dynamically.
+
+2. GENERATING & FULFILLING ENTERPRISE LICENSES:
+   - Go to the "License Key Registry" tab.
+   - Choose "Enterprise Plan" from the Plan Tier dropdown.
+   - Click "Generate License Key". The key will be cryptographically signed.
+   - Provide the key to the Enterprise client.
+   - When the client activates the key on their side, our protocol automatically:
+     * Unlocks unlimited active agents in their workspace.
+     * Activates the premium Local Ollama and Cloud vector search module.
+     * Configures dedicated support communication hooks on their dashboard.
 
 --------------------------------------------------------------------------------
 7. AUDITING TRANSACTIONS & SIGNATURES

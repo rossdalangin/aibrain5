@@ -58,6 +58,7 @@ class Nexus_AI_Licensing {
 		// Set default plans, pricing, and boundaries
 		add_option( 'nexus_plan_pro_price', '197.00' );
 		add_option( 'nexus_plan_agency_price', '497.00' );
+		add_option( 'nexus_plan_enterprise_price', '997.00' );
 		add_option( 'nexus_payment_gateway', 'stripe' );
 		add_option( 'nexus_payment_currency', 'USD' );
 
@@ -286,6 +287,8 @@ class Nexus_AI_Licensing {
 			$price = get_option( 'nexus_plan_agency_price', '497.00' );
 		} elseif ( $plan === 'pro' ) {
 			$price = get_option( 'nexus_plan_pro_price', '197.00' );
+		} elseif ( $plan === 'enterprise' ) {
+			$price = get_option( 'nexus_plan_enterprise_price', '997.00' );
 		}
 
 		$tx_id = 'ch_stripe_' . bin2hex( random_bytes( 10 ) );
@@ -384,6 +387,7 @@ class Nexus_AI_Licensing {
 		if ( isset( $_POST['nexus_save_settings'] ) && check_admin_referer( 'nexus_save_settings_action', 'nexus_settings_nonce' ) ) {
 			update_option( 'nexus_plan_pro_price', sanitize_text_field( $_POST['nexus_plan_pro_price'] ) );
 			update_option( 'nexus_plan_agency_price', sanitize_text_field( $_POST['nexus_plan_agency_price'] ) );
+			update_option( 'nexus_plan_enterprise_price', sanitize_text_field( $_POST['nexus_plan_enterprise_price'] ) );
 			update_option( 'nexus_payment_gateway', sanitize_text_field( $_POST['nexus_payment_gateway'] ) );
 			update_option( 'nexus_payment_currency', sanitize_text_field( $_POST['nexus_payment_currency'] ) );
 			update_option( 'nexus_stripe_pub_key', sanitize_text_field( $_POST['stripe_pub_key'] ) );
@@ -495,6 +499,10 @@ class Nexus_AI_Licensing {
 								<input type="text" name="nexus_plan_agency_price" id="nexus_plan_agency_price" value="<?php echo esc_attr( get_option( 'nexus_plan_agency_price', '497.00' ) ); ?>" style="padding: 10px; width: 100%; border: 1px solid #cbd5e1; border-radius: 8px;">
 							</div>
 							<div style="margin-bottom: 15px;">
+								<label for="nexus_plan_enterprise_price" style="display: block; font-weight: 700; font-size: 0.85em; text-transform: uppercase; color: #475569; margin-bottom: 6px;">Enterprise Plan Monthly Price ($)</label>
+								<input type="text" name="nexus_plan_enterprise_price" id="nexus_plan_enterprise_price" value="<?php echo esc_attr( get_option( 'nexus_plan_enterprise_price', '997.00' ) ); ?>" style="padding: 10px; width: 100%; border: 1px solid #cbd5e1; border-radius: 8px;">
+							</div>
+							<div style="margin-bottom: 15px;">
 								<label for="nexus_payment_currency" style="display: block; font-weight: 700; font-size: 0.85em; text-transform: uppercase; color: #475569; margin-bottom: 6px;">Base Currency</label>
 								<select name="nexus_payment_currency" id="nexus_payment_currency" style="padding: 10px; width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; height: auto;">
 									<option value="USD" <?php selected( get_option( 'nexus_payment_currency', 'USD' ), 'USD' ); ?>>USD ($)</option>
@@ -577,10 +585,15 @@ class Nexus_AI_Licensing {
 						<div style="margin-bottom: 15px; display: flex; gap: 15px;">
 							<div style="flex: 1;">
 								<label for="license_plan_tier" style="display: block; font-weight: 700; font-size: 0.85em; text-transform: uppercase; color: #475569; margin-bottom: 6px;">Select Plan Tier</label>
+								<?php
+								$dyn_pro_price = get_option('nexus_plan_pro_price', '197.00');
+								$dyn_agency_price = get_option('nexus_plan_agency_price', '497.00');
+								$dyn_enterprise_price = get_option('nexus_plan_enterprise_price', '997.00');
+								?>
 								<select name="license_plan_tier" id="license_plan_tier" style="padding: 10px; width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; height: auto;">
-									<option value="pro">Professional Plan ($197/mo)</option>
-									<option value="agency">Agency Plan ($497/mo)</option>
-									<option value="enterprise">Enterprise Plan (Custom/mo)</option>
+									<option value="pro">Professional Plan ($<?php echo esc_html($dyn_pro_price); ?>/mo)</option>
+									<option value="agency">Agency Plan ($<?php echo esc_html($dyn_agency_price); ?>/mo)</option>
+									<option value="enterprise">Enterprise Plan ($<?php echo esc_html($dyn_enterprise_price); ?>/mo)</option>
 								</select>
 							</div>
 							<div style="display: flex; align-items: flex-end;">

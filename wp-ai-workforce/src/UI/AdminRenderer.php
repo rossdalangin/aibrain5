@@ -1462,9 +1462,10 @@ class AdminRenderer {
 		$display_title = $this->settings->get( 'platform_title', 'Nexus AI' );
 
 		// Load dynamic pricing and base configurations from settings
-		$pro_price    = get_option( 'nexus_plan_pro_price', '197.00' );
-		$agency_price = get_option( 'nexus_plan_agency_price', '497.00' );
-		$currency     = get_option( 'nexus_payment_currency', 'USD' );
+		$pro_price        = get_option( 'nexus_plan_pro_price', '197.00' );
+		$agency_price     = get_option( 'nexus_plan_agency_price', '497.00' );
+		$enterprise_price = get_option( 'nexus_plan_enterprise_price', '997.00' );
+		$currency         = get_option( 'nexus_payment_currency', 'USD' );
 		$symbol       = $currency === 'EUR' ? '€' : ($currency === 'GBP' ? '£' : '$');
 		?>
 		<div class="nexus-admin-body p-10 theme-overview animate-fade-in-up">
@@ -1551,7 +1552,7 @@ class AdminRenderer {
 				<!-- Enterprise -->
 				<div class="glass-panel p-8 rounded-3xl border border-nexus-border flex flex-col h-full bg-nexus-violet/5 hover:border-nexus-violet transition-all border-beam active">
 					<h3 class="text-xl font-bold text-[#1e293b] mb-2">Enterprise</h3>
-					<p class="text-3xl font-black text-[#1e293b] mb-6 italic">Custom</p>
+					<p class="text-3xl font-black text-[#1e293b] mb-6"><?php echo esc_html($symbol . $enterprise_price); ?><span class="text-sm text-gray-500 font-normal">/mo</span></p>
 					<ul class="space-y-4 text-sm text-gray-400 mb-10 flex-1">
 						<li class="flex items-center gap-2"><svg class="w-4 h-4 text-nexus-violet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Local Ollama Hosting</li>
 						<li class="flex items-center gap-2"><svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Custom SLA</li>
@@ -1583,7 +1584,7 @@ class AdminRenderer {
 										'starter'    => '0.00',
 										'pro'        => $pro_price,
 										'agency'     => $agency_price,
-										'enterprise' => '997.00'
+										'enterprise' => $enterprise_price
 									];
 									echo $prices[$active_plan] ?? '0.00';
 								?></td>
