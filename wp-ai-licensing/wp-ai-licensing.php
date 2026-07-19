@@ -47,6 +47,14 @@ class Nexus_AI_Licensing {
 	 * Initialize settings and sample data for a pristine user experience.
 	 */
 	public function initialize_settings_and_samples() {
+		// Automatically migrate legacy default options if they exist
+		if ( get_option( 'nexus_plan_pro_price' ) === '497.00' ) {
+			update_option( 'nexus_plan_pro_price', '197.00' );
+		}
+		if ( get_option( 'nexus_plan_agency_price' ) === '997.00' ) {
+			update_option( 'nexus_plan_agency_price', '497.00' );
+		}
+
 		// Set default plans, pricing, and boundaries
 		add_option( 'nexus_plan_pro_price', '197.00' );
 		add_option( 'nexus_plan_agency_price', '497.00' );
