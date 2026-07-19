@@ -1219,38 +1219,38 @@ class AdminRenderer {
 
 			<!-- Visual Builder Modal -->
 			<div id="nexus-visual-builder-modal" class="fixed inset-0 z-[9999] hidden">
-				<div class="absolute inset-0 bg-black/95 backdrop-blur-xl"></div>
-				<div class="absolute inset-8 glass-panel rounded-3xl border border-nexus-border flex overflow-hidden shadow-2xl">
-					<div class="w-80 border-r border-nexus-border bg-[#f8fafc] flex flex-col p-8">
-						<div class="flex gap-2 mb-6 bg-black/20 p-1 rounded-lg">
+				<div class="absolute inset-0 bg-black/80 backdrop-blur-md"></div>
+				<div class="absolute inset-8 bg-white border border-gray-200 flex overflow-hidden shadow-2xl rounded-3xl">
+					<div class="w-80 border-r border-gray-200 bg-[#f8fafc] flex flex-col p-8">
+						<div class="flex gap-2 mb-6 bg-gray-200 p-1 rounded-lg">
 							<button class="flex-1 text-[10px] font-bold uppercase py-2 rounded bg-accent text-[#1e293b]">Pool</button>
 							<button class="flex-1 text-[10px] font-bold uppercase py-2 rounded text-gray-500 hover:text-[#1e293b]">Presets</button>
 						</div>
 						<h3 class="font-bold text-xl text-[#1e293b] mb-6 uppercase tracking-widest text-xs opacity-50">Agent Pool</h3>
 						<div class="flex-1 overflow-y-auto space-y-4">
 							<?php foreach ( $agents as $agent ) : ?>
-								<div class="nexus-draggable-agent p-4 rounded-xl bg-nexus-elevated border border-nexus-border cursor-grab active:cursor-grabbing hover:border-accent transition-all group" draggable="true" data-id="<?php echo (int) $agent['id']; ?>">
+								<div class="nexus-draggable-agent p-4 rounded-xl bg-white border border-gray-200 cursor-grab active:cursor-grabbing hover:border-accent transition-all group" draggable="true" data-id="<?php echo (int) $agent['id']; ?>">
 									<p class="font-bold text-sm text-[#1e293b] group-hover:text-accent"><?php echo esc_html( $agent['name'] ); ?></p>
 									<p class="text-[10px] text-gray-500 uppercase mt-1"><?php echo esc_html( $agent['position'] ); ?></p>
 								</div>
 							<?php endforeach; ?>
 						</div>
 					</div>
-					<div class="flex-1 bg-nexus-bg p-12 flex flex-col bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]">
+					<div class="flex-1 bg-white p-12 flex flex-col bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" style="background-color: #f8fafc;">
 						<div class="flex justify-between items-center mb-12">
 							<div>
 								<h2 class="text-3xl font-bold text-[#1e293b] uppercase tracking-tighter">Strategic Canvas</h2>
 								<p class="text-xs text-gray-500 mt-1">Establish the execution sequence for your AI workforce.</p>
 							</div>
 							<div class="flex gap-4">
-								<button id="nexus-clear-canvas" class="text-gray-400 hover:text-red-500 bg-[#f8fafc]/5 px-6 py-2 rounded-xl text-xs font-bold transition-all">Clear Canvas</button>
+								<button id="nexus-clear-canvas" class="text-gray-700 hover:text-red-600 bg-gray-200 hover:bg-gray-300 px-6 py-2 rounded-xl text-xs font-bold transition-all">Clear Canvas</button>
 								<button id="nexus-save-workflow-btn" class="bg-accent text-[#1e293b] px-8 py-3 rounded-xl font-bold hover:opacity-90 transition-all nexus-btn-vibrant">Save Workflow</button>
-								<button id="nexus-close-builder" onclick="document.getElementById('nexus-visual-builder-modal').classList.add('hidden')" class="text-gray-400 hover:text-red-500 bg-[#f8fafc]/5 px-6 py-2 rounded-xl text-xs font-bold transition-all border border-white/10">Exit Builder</button>
+								<button id="nexus-close-builder" onclick="document.getElementById('nexus-visual-builder-modal').classList.add('hidden')" class="text-gray-700 hover:text-red-600 bg-gray-200 hover:bg-gray-300 px-6 py-2 rounded-xl text-xs font-bold transition-all border border-gray-300">Exit Builder</button>
 							</div>
 						</div>
-						<div id="nexus-workflow-canvas" class="flex-1 border-4 border-dashed border-nexus-border rounded-3xl flex items-center justify-center relative bg-black/20">
+						<div id="nexus-workflow-canvas" class="flex-1 border-4 border-dashed border-gray-300 rounded-3xl flex items-center justify-center relative bg-white shadow-inner">
 							<div class="text-center">
-								<p class="text-gray-500 font-bold uppercase tracking-widest text-sm">Drop Agents Here to Initialize Sequence</p>
+								<p class="text-gray-400 font-bold uppercase tracking-widest text-sm">Drop Agents Here to Initialize Sequence</p>
 							</div>
 						</div>
 					</div>
@@ -1424,6 +1424,7 @@ class AdminRenderer {
 										<button class="nexus-rename-conv bg-[#f8fafc]/5 hover:text-accent text-gray-500 px-2 py-1 rounded text-[9px] font-bold transition-all" data-id="<?php echo (int) $conv['id']; ?>" data-title="<?php echo esc_attr( $conv['title'] ); ?>">Rename</button>
 										<button class="nexus-view-transcript bg-[#f8fafc]/5 hover:bg-[#f8fafc]/10 text-[#1e293b] px-4 py-1 rounded-lg text-[10px] font-bold transition-all ml-2" data-id="<?php echo (int) $conv['id']; ?>" data-title="<?php echo esc_attr( $conv['title'] ); ?>">View Transcript</button>
 										<button class="nexus-export-md bg-accent/20 hover:bg-accent text-accent hover:text-black px-4 py-1 rounded-lg text-[10px] font-bold transition-all ml-2" data-id="<?php echo (int) $conv['id']; ?>" data-title="<?php echo esc_attr( $conv['title'] ); ?>">Export MD</button>
+										<button class="nexus-delete-conv bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white px-2 py-1 rounded text-[9px] font-bold transition-all ml-2" data-id="<?php echo (int) $conv['id']; ?>">Delete</button>
 									</td>
 								</tr>
 							<?php endforeach; ?>
@@ -1799,6 +1800,44 @@ class AdminRenderer {
 					<button class="nexus-complete-lesson w-full <?php echo in_array('automations', $completed) ? 'bg-green-500 text-[#1e293b]' : 'bg-accent/20 text-accent'; ?> font-bold py-3 rounded-xl hover:opacity-90 transition-all" data-id="automations">
 						<?php echo in_array('automations', $completed) ? 'Completed ✓' : 'Complete Lesson'; ?>
 					</button>
+				</div>
+			</div>
+
+			<!-- Premium Playbook & Cheat Sheet Section -->
+			<div class="glass-panel p-8 rounded-3xl border border-nexus-border mt-12 bg-white">
+				<h2 class="text-2xl font-bold text-[#1e293b] mb-2">Elite Prompting Playbook & Core SOPs</h2>
+				<p class="text-sm text-gray-500 mb-8">Copy premium, battle-tested prompt templates and SOP constructs directly into your AI agent definitions to instantly boost workspace effectiveness.</p>
+
+				<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+					<div class="p-6 rounded-2xl bg-gray-50 border border-gray-200">
+						<h3 class="font-bold text-lg text-nexus-violet mb-3 flex items-center gap-2">
+							<svg class="w-5 h-5 text-nexus-violet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+							CEO Prompt Template
+						</h3>
+						<p class="text-xs text-gray-500 mb-4">First-principles thinking focused on financial sustainability and ROI maximization.</p>
+						<pre class="bg-white border border-gray-200 p-4 rounded-xl text-[11px] text-gray-700 font-mono h-32 overflow-y-auto mb-4 select-all">"You are Alexander, Chief Strategy Officer. Analyze all departmental reports using First Principles. Your core objective is operating margin optimization and strategy velocity. Avoid generic operational suggestions."</pre>
+						<span class="text-[10px] text-gray-400 font-bold uppercase">Click text block to select & copy</span>
+					</div>
+
+					<div class="p-6 rounded-2xl bg-gray-50 border border-gray-200">
+						<h3 class="font-bold text-lg text-nexus-blue mb-3 flex items-center gap-2">
+							<svg class="w-5 h-5 text-nexus-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.003 9.003 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+							CMO Prompt Template
+						</h3>
+						<p class="text-xs text-gray-500 mb-4">Growth hacking, customer acquisition cost reduction, and ad CTR maximization.</p>
+						<pre class="bg-white border border-gray-200 p-4 rounded-xl text-[11px] text-gray-700 font-mono h-32 overflow-y-auto mb-4 select-all">"You are Elena, Growth Architect. Meticulously analyze user acquisition funnels. Build feedback loops. Optimize conversion rates and minimize customer CAC. Tone must be highly strategic and data-driven."</pre>
+						<span class="text-[10px] text-gray-400 font-bold uppercase">Click text block to select & copy</span>
+					</div>
+
+					<div class="p-6 rounded-2xl bg-gray-50 border border-gray-200">
+						<h3 class="font-bold text-lg text-nexus-gold mb-3 flex items-center gap-2">
+							<svg class="w-5 h-5 text-nexus-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+							CTO Prompt Template
+						</h3>
+						<p class="text-xs text-gray-500 mb-4">Zero-trust security modeling, database optimization, and high performance architecture.</p>
+						<pre class="bg-white border border-gray-200 p-4 rounded-xl text-[11px] text-gray-700 font-mono h-32 overflow-y-auto mb-4 select-all">"You are Marcus, Systems Architect. Evaluate code scaling parameters, API response rates, and data encryption vectors. Ensure full compliance with strict database constraints and WP safety standards."</pre>
+						<span class="text-[10px] text-gray-400 font-bold uppercase">Click text block to select & copy</span>
+					</div>
 				</div>
 			</div>
 		</div>

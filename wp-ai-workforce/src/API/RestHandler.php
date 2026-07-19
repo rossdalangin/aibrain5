@@ -129,6 +129,17 @@ class RestHandler {
 				},
 				'permission_callback' => [ $this, 'check_permission' ],
 			],
+			[
+				'methods'             => WP_REST_Server::DELETABLE,
+				'callback'            => function( \WP_REST_Request $request ) {
+					$id = (int) $request['id'];
+					global $wpdb;
+					$wpdb->delete( $wpdb->prefix . 'ai_messages', [ 'conversation_id' => $id ] );
+					$wpdb->delete( $wpdb->prefix . 'ai_conversations', [ 'id' => $id ] );
+					return new \WP_REST_Response( [ 'success' => true ], 200 );
+				},
+				'permission_callback' => [ $this, 'check_permission' ],
+			],
 		] );
 
 		register_rest_route( $this->namespace, '/billing/cancel', [

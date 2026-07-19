@@ -318,7 +318,7 @@ function initNexusAdminBridge() {
                     <button class="text-gray-600 hover:text-red-500 transition-colors nexus-step-delete">✕</button>
                 </div>
                 <p class="text-[#1e293b] font-bold">${name}</p>
-                <textarea placeholder="Define task..." class="nexus-step-task w-full bg-nexus-bg border border-nexus-border rounded-xl mt-3 p-3 text-xs text-[#1e293b] outline-none focus:border-nexus-violet h-20"></textarea>
+                <textarea placeholder="Define task..." class="nexus-step-task w-full bg-white border border-nexus-border rounded-xl mt-3 p-3 text-xs text-[#1e293b] outline-none focus:border-nexus-violet h-20"></textarea>
             `;
             if (canvas.querySelector('.text-center')) canvas.innerHTML = '';
             canvas.appendChild(step);
@@ -406,6 +406,17 @@ function initNexusAdminBridge() {
             if (newTitle) {
                 nexusFetch(`conversations/${id}`, 'POST', { title: newTitle, _method: 'EDITABLE' }).then(() => {
                     showToast('Session record updated.');
+                    setTimeout(() => window.location.reload(), 1000);
+                });
+            }
+        }
+
+        const deleteConvBtn = e.target.closest('.nexus-delete-conv');
+        if (deleteConvBtn) {
+            const id = deleteConvBtn.dataset.id;
+            if (confirm('Are you sure you want to permanently delete this archive session? This cannot be undone.')) {
+                nexusFetch(`conversations/${id}`, 'DELETE').then(() => {
+                    showToast('Session deleted.');
                     setTimeout(() => window.location.reload(), 1000);
                 });
             }
