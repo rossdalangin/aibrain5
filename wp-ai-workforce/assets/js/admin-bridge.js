@@ -202,16 +202,28 @@ function initNexusAdminBridge() {
             };
 
             if (agentId > 0) {
-                nexusFetch(`employees/${agentId}`, 'POST', { ...payload, _method: 'EDITABLE' }).then(() => {
-                    btn.innerText = 'Updated ✓';
-                    showToast('Agent profile updated successfully!');
-                    setTimeout(() => window.location.reload(), 1000);
+                nexusFetch(`employees/${agentId}`, 'POST', { ...payload, _method: 'EDITABLE' }).then((res) => {
+                    if (res && (res.error || res.success === false)) {
+                        showToast(res.message || 'Failed to update agent profile.', 'error');
+                        btn.innerText = 'Update Agent Profile';
+                        btn.classList.remove('opacity-50', 'pointer-events-none');
+                    } else {
+                        btn.innerText = 'Updated ✓';
+                        showToast('Agent profile updated successfully!');
+                        setTimeout(() => window.location.reload(), 1000);
+                    }
                 });
             } else {
-                nexusFetch('employees', 'POST', payload).then(() => {
-                    btn.innerText = 'Deployed ✓';
-                    showToast('Agent deployed successfully!');
-                    setTimeout(() => window.location.reload(), 1000);
+                nexusFetch('employees', 'POST', payload).then((res) => {
+                    if (res && (res.error || res.success === false)) {
+                        showToast(res.message || 'Failed to deploy agent.', 'error');
+                        btn.innerText = 'Deploy Agent';
+                        btn.classList.remove('opacity-50', 'pointer-events-none');
+                    } else {
+                        btn.innerText = 'Deployed ✓';
+                        showToast('Agent deployed successfully!');
+                        setTimeout(() => window.location.reload(), 1000);
+                    }
                 });
             }
         });
@@ -234,9 +246,15 @@ function initNexusAdminBridge() {
             const maintenanceModeEl = settingsForm.querySelector('[name="maintenance_mode"]');
             data.maintenance_mode = maintenanceModeEl ? (maintenanceModeEl.checked ? '1' : '0') : '0';
 
-            nexusFetch('settings', 'POST', data).then(() => {
-                showToast('Infrastructure configuration saved.');
-                setTimeout(() => window.location.reload(), 1000);
+            nexusFetch('settings', 'POST', data).then((res) => {
+                if (res && (res.error || res.success === false)) {
+                    showToast(res.message || 'Failed to save configuration.', 'error');
+                    btn.innerText = 'Save Infrastructure';
+                    btn.classList.remove('opacity-50', 'pointer-events-none');
+                } else {
+                    showToast('Infrastructure configuration saved.');
+                    setTimeout(() => window.location.reload(), 1000);
+                }
             });
         });
     }
