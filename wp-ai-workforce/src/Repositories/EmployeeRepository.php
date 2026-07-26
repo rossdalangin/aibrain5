@@ -37,7 +37,8 @@ class EmployeeRepository {
 
 	public function update( int $id, array $data ): bool {
 		global $wpdb;
-		return (bool) $wpdb->update( $this->table_name, $data, [ 'id' => $id ] );
+		$result = $wpdb->update( $this->table_name, $data, [ 'id' => $id ] );
+		return $result !== false;
 	}
 
 	public function delete( int $id ): bool {

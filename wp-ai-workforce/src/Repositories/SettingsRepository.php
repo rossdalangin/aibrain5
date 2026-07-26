@@ -43,6 +43,7 @@ class SettingsRepository {
 	public function update( array $data ): bool {
 		$current = $this->get_all();
 		$new = array_merge( $current, $data );
-		return update_option( $this->option_name, $new );
+		update_option( $this->option_name, $new );
+		return true;
 	}
 }
