@@ -455,6 +455,58 @@ function initNexusAdminBridge() {
             }
         }
 
+        const editAgentBtn = e.target.closest('.nexus-edit-agent');
+        if (editAgentBtn) {
+            const id = editAgentBtn.dataset.id;
+            nexusFetch(`employees/${id}`, 'GET').then(agent => {
+                if (agent) {
+                    const form = document.getElementById('nexus-hire-agent-form');
+                    if (form) {
+                        form.querySelector('#nexus-agent-id').value = agent.id;
+                        form.querySelector('input[name="name"]').value = agent.name || '';
+                        form.querySelector('input[name="position"]').value = agent.position || '';
+                        form.querySelector('select[name="department_id"]').value = agent.department_id || 0;
+                        form.querySelector('textarea[name="identity"]').value = agent.role_description || '';
+                        form.querySelector('textarea[name="mission"]').value = agent.prompt_template || '';
+                        form.querySelector('textarea[name="kpis"]').value = agent.kpis || '';
+                        form.querySelector('textarea[name="rules"]').value = agent.skills || '';
+                        form.querySelector('textarea[name="thinking_process"]').value = agent.thinking_process || '';
+                        form.querySelector('textarea[name="output_format"]').value = agent.output_format || '';
+                        form.querySelector('textarea[name="negative_prompts"]').value = agent.negative_prompts || '';
+                        form.querySelector('textarea[name="examples"]').value = agent.examples || '';
+
+                        // Parse model settings
+                        let settings = {};
+                        try {
+                            settings = typeof agent.model_settings === 'string' ? JSON.parse(agent.model_settings) : agent.model_settings;
+                        } catch(e) {}
+
+                        if (settings) {
+                            if (settings.model) form.querySelector('select[name="model"]').value = settings.model;
+                            if (settings.temperature !== undefined) form.querySelector('input[name="temperature"]').value = settings.temperature;
+                            if (settings.personality) form.querySelector('select[name="personality"]').value = settings.personality;
+                            if (settings.voice) form.querySelector('select[name="voice"]').value = settings.voice;
+                        }
+
+                        // Toggle advanced settings visible so they can see all populated fields
+                        const advFields = document.getElementById('nexus-advanced-brain-fields');
+                        if (advFields) advFields.classList.remove('hidden');
+
+                        // Scroll and style submit button
+                        const submitBtn = form.querySelector('button[type="submit"]');
+                        if (submitBtn) {
+                            submitBtn.innerText = 'Update Agent Profile';
+                            submitBtn.classList.remove('bg-accent');
+                            submitBtn.classList.add('bg-green-500');
+                        }
+
+                        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        showToast('Agent profile loaded for editing.');
+                    }
+                }
+            });
+        }
+
         // Dept Deletion
         const delDeptBtn = e.target.closest('.nexus-delete-dept');
         if (delDeptBtn) {

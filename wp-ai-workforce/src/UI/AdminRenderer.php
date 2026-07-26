@@ -371,6 +371,7 @@ class AdminRenderer {
 			if ( wp_verify_nonce( $_POST['nexus_ai_hire_nonce'], 'nexus_ai_hire_save' ) ) {
 				$params = $_POST;
 				$repo = new \NexusAI\Workforce\Repositories\EmployeeRepository();
+				$agent_id = isset( $params['agent_id'] ) ? absint( $params['agent_id'] ) : 0;
 				$data = [
 					'name'             => sanitize_text_field( $params['name'] ?? '' ),
 					'position'         => sanitize_text_field( $params['position'] ?? '' ),
@@ -392,9 +393,15 @@ class AdminRenderer {
 					] ),
 				];
 
-				$id = $repo->create( $data );
-				( new \NexusAI\Workforce\Utils\AuditLogger() )->log( 'employee_hired', "Deployed new AI agent: {$data['name']} as {$data['position']}", $id );
-				echo '<div class="notice notice-success is-dismissible" style="background:#10b981; color:#fff; padding:15px; border-radius:12px; margin-bottom:20px; font-weight:bold; box-shadow:0 10px 15px -3px rgba(16,185,129,0.2);">AI Agent deployed successfully.</div>';
+				if ( $agent_id > 0 ) {
+					$repo->update( $agent_id, $data );
+					( new \NexusAI\Workforce\Utils\AuditLogger() )->log( 'employee_updated', "Updated AI agent profile: {$data['name']} as {$data['position']}", $agent_id );
+					echo '<div class="notice notice-success is-dismissible" style="background:#10b981; color:#fff; padding:15px; border-radius:12px; margin-bottom:20px; font-weight:bold; box-shadow:0 10px 15px -3px rgba(16,185,129,0.2);">AI Agent updated successfully.</div>';
+				} else {
+					$id = $repo->create( $data );
+					( new \NexusAI\Workforce\Utils\AuditLogger() )->log( 'employee_hired', "Deployed new AI agent: {$data['name']} as {$data['position']}", $id );
+					echo '<div class="notice notice-success is-dismissible" style="background:#10b981; color:#fff; padding:15px; border-radius:12px; margin-bottom:20px; font-weight:bold; box-shadow:0 10px 15px -3px rgba(16,185,129,0.2);">AI Agent deployed successfully.</div>';
+				}
 			}
 		}
 
@@ -501,6 +508,7 @@ class AdminRenderer {
 
 					<form id="nexus-hire-agent-form" method="POST" class="space-y-8">
 						<?php wp_nonce_field( 'nexus_ai_hire_save', 'nexus_ai_hire_nonce' ); ?>
+						<input type="hidden" name="agent_id" id="nexus-agent-id" value="0">
 						<!-- Prompt Preview Toggle -->
 						<div class="flex justify-end mb-2">
 							<button type="button" id="nexus-toggle-prompt-preview" class="text-[10px] font-bold text-accent uppercase tracking-widest hover:underline">Show Master Prompt Preview</button>
@@ -661,7 +669,10 @@ class AdminRenderer {
 										<p class="font-bold text-accent"><?php echo esc_html( $a['name'] ); ?></p>
 										<p class="text-[10px] text-gray-400 uppercase"><?php echo esc_html( $a['position'] ); ?></p>
 									</div>
-									<button class="nexus-delete-agent opacity-0 group-hover:opacity-100 text-red-500 text-xs transition-all" data-id="<?php echo (int) $a['id']; ?>">Terminate</button>
+									<div class="flex gap-3 items-center opacity-0 group-hover:opacity-100 transition-all">
+										<button type="button" class="nexus-edit-agent text-accent text-xs font-bold" data-id="<?php echo (int) $a['id']; ?>">Edit</button>
+										<button type="button" class="nexus-delete-agent text-red-500 text-xs font-bold" data-id="<?php echo (int) $a['id']; ?>">Terminate</button>
+									</div>
 								</div>
 							<?php endforeach; ?>
 							<?php if ( empty( $active_agents ) ) : ?>
