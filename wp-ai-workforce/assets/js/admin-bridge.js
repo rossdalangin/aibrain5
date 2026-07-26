@@ -179,9 +179,11 @@ function initNexusAdminBridge() {
             btn.classList.add('opacity-50', 'pointer-events-none');
 
             const rawData = Object.fromEntries(new FormData(hireForm).entries());
+            const agentId = parseInt(rawData.agent_id) || 0;
             const payload = {
                 name: rawData.name,
                 position: rawData.position,
+                department_id: parseInt(rawData.department_id) || 0,
                 role_description: rawData.identity,
                 prompt_template: rawData.mission,
                 skills: rawData.rules,
@@ -198,11 +200,20 @@ function initNexusAdminBridge() {
                     voice: rawData.voice
                 }
             };
-            nexusFetch('employees', 'POST', payload).then(() => {
-                btn.innerText = 'Deployed ✓';
-                showToast('Agent deployed successfully!');
-                setTimeout(() => window.location.reload(), 1000);
-            });
+
+            if (agentId > 0) {
+                nexusFetch(`employees/${agentId}`, 'POST', { ...payload, _method: 'EDITABLE' }).then(() => {
+                    btn.innerText = 'Updated ✓';
+                    showToast('Agent profile updated successfully!');
+                    setTimeout(() => window.location.reload(), 1000);
+                });
+            } else {
+                nexusFetch('employees', 'POST', payload).then(() => {
+                    btn.innerText = 'Deployed ✓';
+                    showToast('Agent deployed successfully!');
+                    setTimeout(() => window.location.reload(), 1000);
+                });
+            }
         });
     }
 
