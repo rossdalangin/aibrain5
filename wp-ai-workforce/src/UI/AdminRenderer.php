@@ -406,6 +406,19 @@ class AdminRenderer {
 		}
 
 		echo $this->get_brand_styles();
+		global $wpdb;
+		$active_plan = \NexusAI\Workforce\API\BillingController::get_verified_plan();
+		$agent_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ai_employees WHERE is_active = 1" ) ?: 0;
+		$limits = [
+			'starter'    => 1,
+			'free'       => 1,
+			'pro'        => 10,
+			'agency'     => 100,
+			'enterprise' => 999999,
+		];
+		$limit = $limits[ strtolower( $active_plan ) ] ?? 1;
+		$limit_reached = $agent_count >= $limit;
+		$limit_display = $active_plan === 'enterprise' ? 'Unlimited' : (string) $limit;
 		?>
 		<div class="nexus-admin-body p-10 theme-workforce animate-fade-in-up">
 			<div class="mb-10 flex justify-between items-end">
@@ -418,6 +431,26 @@ class AdminRenderer {
 					<button class="nexus-tab-btn px-6 py-2 rounded-lg text-sm font-bold bg-accent text-[#1e293b]" data-tab="hiring">In-House</button>
 					<button class="nexus-tab-btn px-6 py-2 rounded-lg text-sm font-bold text-gray-400 hover:text-[#1e293b] transition-all" data-tab="marketplace">Global Marketplace</button>
 				</div>
+			</div>
+
+			<!-- Workspace Limit Indicator Banner -->
+			<div class="glass-panel p-6 rounded-2xl border border-nexus-border mb-8 flex justify-between items-center <?php echo $limit_reached ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'; ?>" style="margin-bottom: 30px;">
+				<div class="flex items-center gap-4">
+					<div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg <?php echo $limit_reached ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-500'; ?>">
+						📊
+					</div>
+					<div>
+						<h3 class="font-bold text-sm <?php echo $limit_reached ? 'text-red-700' : 'text-green-700'; ?> uppercase tracking-wide">Workspace Capacity limits: <?php echo $agent_count; ?> / <?php echo esc_html($limit_display); ?> Deployed</h3>
+						<p class="text-xs text-gray-500 mt-1">
+							<?php if ($limit_reached) : ?>
+								<strong class="text-red-600">Plan limit reached.</strong> You cannot deploy new agents. Please upgrade under Plans & Billing or terminate an existing agent first.
+							<?php else : ?>
+								You have remaining agent slots available on the <strong><?php echo strtoupper($active_plan); ?></strong> plan.
+							<?php endif; ?>
+						</p>
+					</div>
+				</div>
+				<a href="<?php echo admin_url( 'admin.php?page=nexus-ai-workforce-billing' ); ?>" class="text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-xl bg-accent text-[#1e293b] hover:opacity-90 transition-all nexus-btn-vibrant">Plans & Billing</a>
 			</div>
 
 			<div class="nexus-step-guide">
