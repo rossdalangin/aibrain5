@@ -174,15 +174,12 @@ function initNexusAdminBridge() {
     if (hireForm) {
         hireForm.addEventListener('submit', function(e) {
             e.preventDefault();
-            console.log("=== [FORM SUBMIT] Hire/Update AI Agent Form ===");
 
             const btn = hireForm.querySelector('button[type="submit"]');
             btn.innerText = 'Initializing Persona...';
             btn.classList.add('opacity-50', 'pointer-events-none');
 
             const rawData = Object.fromEntries(new FormData(hireForm).entries());
-            console.log("[Hire Form Raw Data]:", rawData);
-
             const agentId = parseInt(rawData.agent_id) || 0;
             const payload = {
                 name: rawData.name,
@@ -204,43 +201,34 @@ function initNexusAdminBridge() {
                     voice: rawData.voice
                 }
             };
-            console.log("[Hire Form Prepared Payload]:", payload);
 
             if (agentId > 0) {
-                console.log(`[HTTP Request] POST /employees/${agentId} (_method: EDITABLE)`);
                 nexusFetch(`employees/${agentId}`, 'POST', { ...payload, _method: 'EDITABLE' }).then((res) => {
-                    console.log("[Server Response - Update Agent]:", res);
                     if (res && (res.error || res.success === false)) {
-                        console.error("[Update Agent Error]:", res.message);
                         showToast(res.message || 'Failed to update agent profile.', 'error');
                         btn.innerText = 'Update Agent Profile';
                         btn.classList.remove('opacity-50', 'pointer-events-none');
                     } else {
-                        console.log("[Update Agent Success]");
                         btn.innerText = 'Updated ✓';
                         showToast('Agent profile updated successfully!');
                         setTimeout(() => window.location.reload(), 1000);
                     }
                 }).catch(err => {
-                    console.error("[Update Agent Exception]:", err);
+                    // Fail silently or handle gracefully
                 });
             } else {
-                console.log("[HTTP Request] POST /employees");
                 nexusFetch('employees', 'POST', payload).then((res) => {
-                    console.log("[Server Response - Create Agent]:", res);
                     if (res && (res.error || res.success === false)) {
-                        console.error("[Create Agent Error]:", res.message);
                         showToast(res.message || 'Failed to deploy agent.', 'error');
                         btn.innerText = 'Deploy Agent';
                         btn.classList.remove('opacity-50', 'pointer-events-none');
                     } else {
-                        console.log("[Create Agent Success]");
                         btn.innerText = 'Deployed ✓';
                         showToast('Agent deployed successfully!');
                         setTimeout(() => window.location.reload(), 1000);
                     }
                 }).catch(err => {
-                    console.error("[Create Agent Exception]:", err);
+                    // Fail silently or handle gracefully
                 });
             }
         });
@@ -251,7 +239,6 @@ function initNexusAdminBridge() {
     if (settingsForm) {
         settingsForm.addEventListener('submit', function(e) {
             e.preventDefault();
-            console.log("=== [FORM SUBMIT] Settings Form ===");
 
             const btn = settingsForm.querySelector('button[type="submit"]');
             if (btn) {
@@ -271,25 +258,19 @@ function initNexusAdminBridge() {
             const maintenanceModeEl = settingsForm.querySelector('[name="maintenance_mode"]');
             data.maintenance_mode = maintenanceModeEl ? (maintenanceModeEl.checked ? '1' : '0') : '0';
 
-            console.log("[Settings Prepared Data]:", data);
-            console.log("[HTTP Request] POST /settings");
-
             nexusFetch('settings', 'POST', data).then((res) => {
-                console.log("[Server Response - Settings]:", res);
                 if (res && (res.error || res.success === false)) {
-                    console.error("[Settings Error]:", res.message);
                     showToast(res.message || 'Failed to save configuration.', 'error');
                     if (btn) {
                         btn.innerText = 'Save Infrastructure';
                         btn.classList.remove('opacity-50', 'pointer-events-none');
                     }
                 } else {
-                    console.log("[Settings Save Success]");
                     showToast('Infrastructure configuration saved.');
                     setTimeout(() => window.location.reload(), 1000);
                 }
             }).catch(err => {
-                console.error("[Settings Save Exception]:", err);
+                // Fail silently or handle gracefully
             });
         });
     }
@@ -392,7 +373,6 @@ function initNexusAdminBridge() {
     const saveWorkflowBtn = document.getElementById('nexus-save-workflow-btn');
     if (saveWorkflowBtn) {
         saveWorkflowBtn.addEventListener('click', function() {
-            console.log("=== [FORM SUBMIT] Visual Builder Save Workflow ===");
             const steps = [];
             document.querySelectorAll('.nexus-workflow-step').forEach((step, index) => {
                 steps.push({
@@ -401,29 +381,22 @@ function initNexusAdminBridge() {
                     task_description: step.querySelector('.nexus-step-task').value
                 });
             });
-            console.log("[Visual Builder Extracted Steps]:", steps);
             if (steps.length === 0) {
-                console.warn("[Save Workflow Error]: Canvas has 0 steps.");
                 showToast('Canvas must have at least 1 step to save.', 'error');
                 return;
             }
 
             const payload = { steps: steps, name: 'Custom Workflow ' + Date.now() };
-            console.log("[Save Workflow Prepared Payload]:", payload);
-            console.log("[HTTP Request] POST /workflows");
 
             nexusFetch('workflows', 'POST', payload).then((res) => {
-                console.log("[Server Response - Save Workflow]:", res);
                 if (res && (res.error || res.success === false)) {
-                    console.error("[Save Workflow Error]:", res.message);
                     showToast(res.message || 'Failed to save workflow.', 'error');
                 } else {
-                    console.log("[Save Workflow Success]");
                     showToast('Multi-agent workflow orchestration saved.');
                     setTimeout(() => window.location.reload(), 1000);
                 }
             }).catch(err => {
-                console.error("[Save Workflow Exception]:", err);
+                // Fail silently or handle gracefully
             });
         });
     }
@@ -1118,30 +1091,24 @@ function initNexusAdminBridge() {
     if (createDeptForm) {
         createDeptForm.addEventListener('submit', function(e) {
             e.preventDefault();
-            console.log("=== [FORM SUBMIT] Create Department Form ===");
 
             const btn = createDeptForm.querySelector('button[type="submit"]');
             btn.innerText = 'Structuring Organization...';
             btn.classList.add('opacity-50', 'pointer-events-none');
 
             const data = Object.fromEntries(new FormData(createDeptForm).entries());
-            console.log("[Department Prepared Data]:", data);
-            console.log("[HTTP Request] POST /departments");
 
             nexusFetch('departments', 'POST', data).then((res) => {
-                console.log("[Server Response - Department]:", res);
                 if (res && (res.error || res.success === false)) {
-                    console.error("[Department Error]:", res.message);
                     showToast(res.message || 'Failed to initialize department.', 'error');
                     btn.innerText = 'Initialize Department';
                     btn.classList.remove('opacity-50', 'pointer-events-none');
                 } else {
-                    console.log("[Department Creation Success]");
                     showToast('Organizational department initialized.');
                     setTimeout(() => window.location.reload(), 1000);
                 }
             }).catch(err => {
-                console.error("[Department Creation Exception]:", err);
+                // Fail silently or handle gracefully
             });
         });
     }
