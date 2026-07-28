@@ -14,7 +14,9 @@
 - **Features:** Unlimited AI Employees, White Labeling (Client Portals), Multi-site support, priority API support, Marketplace access.
 - **Target:** Marketing and AI agencies.
 
-### 4. Enterprise ($997+/mo)
+### 4. Enterprise (Dynamic, defaults to $997/mo)
+- **Management:** Configured dynamically under Settings (`nexus_plan_enterprise_price`). Supports custom invoicing adjustments.
+- **Fulfillment:** Cryptographically signed license key unlock. Activates unlimited AI Employees, dedicated SSO, custom Pinecone vector DB integration, and full audit trailing.
 - **Features:** Custom AI Models (Fine-tuned), dedicated vector DB (Pinecone/Weaviate), Single Sign-On (SSO), Audit Logs, 24/7 Support.
 - **Target:** Large corporations and regulated industries.
 

@@ -12,7 +12,7 @@ Nexus AI is not a chatbot; it is a workforce multiplier. We position the platfor
 - **SaaS Founders:** Building virtual departments for development and QA.
 
 ## 3. Revenue Architecture
-- **Recurring Tiered Pricing:** $197/mo (Starter) to $997/mo (Agency).
+- **Recurring Tiered Pricing:** $197/mo (Pro) to $497/mo (Agency).
 - **Consumable Credits:** Pay-as-you-go token model for high-volume users.
 - **Marketplace Royalties:** 30% commission on third-party agent installs.
 

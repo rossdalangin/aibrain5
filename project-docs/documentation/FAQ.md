@@ -20,3 +20,20 @@ Yes. Nexus is designed for you to use your own keys, so you only pay for what yo
 
 ### What is "Agency Mode"?
 Agency mode allows you to white-label the plugin, replacing our branding with yours, so you can sell AI services to your clients as a premium managed offering.
+
+## 4. Subscriptions, Pricing, & Session Management
+### What are the subscription pricing tiers?
+Our premium plans are structured as follows:
+- **Starter/Free:** `$0/mo` (1 active agent workspace).
+- **Pro:** `$197/mo` (10 active agents, advanced RAG engine).
+- **Agency:** `$497/mo` (100 active agents, client portals, white-label branding).
+- **Enterprise:** `$997/mo` or Custom (unlimited agents, local Ollama hosting, Pinecone dedicated storage, custom SLAs).
+
+### Can administrators manage the Enterprise subscription pricing?
+Yes. Administrators can dynamically set and manage the Pro, Agency, and Enterprise subscription rates directly under **Nexus AI > License & Payments > Pricing & Gateways**. Changes automatically synchronize across all admin and client billing panels.
+
+### How is the Enterprise plan fulfilled?
+Fulfillment is handled cryptographically. When an administrator generates an Enterprise license key in the dashboard registry, the key is signed via a secure HMAC-SHA256 signature. Upon client-side activation, it instantly expands active employee limits to unlimited, unlocks local Ollama model options, and registers enterprise audit logging.
+
+### How do I delete archive sessions?
+Under **Nexus AI > Strategic Archive**, administrators can permanently delete old transcripts, completed meetings, or trace sequences by clicking the **Delete** button next to any archive record. This securely clears the conversation and all of its nested message records from your database.

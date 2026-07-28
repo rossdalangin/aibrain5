@@ -84,6 +84,24 @@ This tutorial will guide you from a fresh installation to a fully operational AI
 
 ---
 
+## Phase 5: Subscriptions, Licensing, & Dynamic Enterprise Management
+
+### Step 8: Configure Licensing & Plan Limits
+**Action:** Navigate to **Nexus AI > License & Payments**.
+1. **Dynamic Pricing:** Administrators can go to the **Pricing & Gateways** tab to dynamically modify pricing defaults for:
+   - **Pro Plan Price:** Defaults to `$197.00/mo` (limit: 10 active agents).
+   - **Agency Plan Price:** Defaults to `$497.00/mo` (limit: 100 active agents).
+   - **Enterprise Plan Price:** Defaults to `$997.00/mo` (limit: unlimited agents & custom models).
+2. **Key Generation:** Under the **License Key Registry** tab, select a plan tier (e.g., Enterprise) and click **Generate License Key**.
+3. **Key Activation:** On the client or local side under **Client Activation**, paste the generated key and click **Activate Local License** to unlock the corresponding workspace limits.
+
+### Step 9: Strategic Archive Management
+**Action:** Navigate to **Nexus AI > Strategic Archive**.
+1. To permanently delete old transcripts, expired meeting recordings, or redundant traces, locate the session row in the Archive.
+2. Click **Delete**. Confirm the prompt to clean and prune messages from the database.
+
+---
+
 ## Summary of Results
 By the end of this tutorial, you have:
 1. A **Secure** AI infrastructure.
@@ -91,3 +109,4 @@ By the end of this tutorial, you have:
 3. A **Shared Memory** system containing your proprietary data.
 4. An **Elite Team** of specialized agents.
 5. **Automated Processes** that create real value in your WordPress site.
+6. A **Licensing & Billing Core** with dynamic pricing management and secure fulfillment.

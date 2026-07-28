@@ -30,7 +30,7 @@ and Marketing/AI Agencies.
    - Purpose: Specifically tailored to marketing, SEO, and developer agencies who deploy AI agents for clients.
 
 4. ENTERPRISE PLAN
-   - Pricing: $997+/month (or $9,970+ billed annually)
+   - Pricing: Dynamic, defaults to $997.00/month (managed in settings under `nexus_plan_enterprise_price`).
    - Limits: Unlimited AI Employees, White-label portal branding, dedicated vector store (Weaviate/Pinecone).
    - Purpose: Targeted at corporate clients who require high security and custom SLA parameters.
 
@@ -104,9 +104,10 @@ SOP 001: HANDLING LICENSE GENERATION AND PROVISIONING
    - Trigger: New successful Stripe checkout event.
    - Action:
      1. Automatically generate the key using the secure key generation method.
-     2. Update the master registry option `nexus_ai_issued_licenses` with the new key,
+     2. For Enterprise, the price is fetched dynamically from the `nexus_plan_enterprise_price` setting.
+     3. Update the master registry option `nexus_ai_issued_licenses` with the new key,
         setting plan, activation status, and expiry parameters.
-     3. Email the client their license key along with activation instructions.
+     4. Email the client their license key along with activation instructions. For Enterprise plans, dispatch dedicated SLA and setup checklists.
 
 SOP 002: DEBATING AND RESOLVING SUBSCRIPTION CANCELLATIONS
    - Trigger: User clicks "Cancel Plan" inside the billing panel.

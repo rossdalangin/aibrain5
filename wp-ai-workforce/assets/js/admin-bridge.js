@@ -174,14 +174,17 @@ function initNexusAdminBridge() {
     if (hireForm) {
         hireForm.addEventListener('submit', function(e) {
             e.preventDefault();
+
             const btn = hireForm.querySelector('button[type="submit"]');
             btn.innerText = 'Initializing Persona...';
             btn.classList.add('opacity-50', 'pointer-events-none');
 
             const rawData = Object.fromEntries(new FormData(hireForm).entries());
+            const agentId = parseInt(rawData.agent_id) || 0;
             const payload = {
                 name: rawData.name,
                 position: rawData.position,
+                department_id: parseInt(rawData.department_id) || 0,
                 role_description: rawData.identity,
                 prompt_template: rawData.mission,
                 skills: rawData.rules,
@@ -198,11 +201,36 @@ function initNexusAdminBridge() {
                     voice: rawData.voice
                 }
             };
-            nexusFetch('employees', 'POST', payload).then(() => {
-                btn.innerText = 'Deployed ✓';
-                showToast('Agent deployed successfully!');
-                setTimeout(() => window.location.reload(), 1000);
-            });
+
+            if (agentId > 0) {
+                nexusFetch(`employees/${agentId}`, 'POST', { ...payload, _method: 'EDITABLE' }).then((res) => {
+                    if (res && (res.error || res.success === false)) {
+                        showToast(res.message || 'Failed to update agent profile.', 'error');
+                        btn.innerText = 'Update Agent Profile';
+                        btn.classList.remove('opacity-50', 'pointer-events-none');
+                    } else {
+                        btn.innerText = 'Updated ✓';
+                        showToast('Agent profile updated successfully!');
+                        setTimeout(() => window.location.reload(), 1000);
+                    }
+                }).catch(err => {
+                    // Fail silently or handle gracefully
+                });
+            } else {
+                nexusFetch('employees', 'POST', payload).then((res) => {
+                    if (res && (res.error || res.success === false)) {
+                        showToast(res.message || 'Failed to deploy agent.', 'error');
+                        btn.innerText = 'Deploy Agent';
+                        btn.classList.remove('opacity-50', 'pointer-events-none');
+                    } else {
+                        btn.innerText = 'Deployed ✓';
+                        showToast('Agent deployed successfully!');
+                        setTimeout(() => window.location.reload(), 1000);
+                    }
+                }).catch(err => {
+                    // Fail silently or handle gracefully
+                });
+            }
         });
     }
 
@@ -211,6 +239,13 @@ function initNexusAdminBridge() {
     if (settingsForm) {
         settingsForm.addEventListener('submit', function(e) {
             e.preventDefault();
+
+            const btn = settingsForm.querySelector('button[type="submit"]');
+            if (btn) {
+                btn.innerText = 'Saving Configuration...';
+                btn.classList.add('opacity-50', 'pointer-events-none');
+            }
+
             const formData = new FormData(settingsForm);
             const data = Object.fromEntries(formData.entries());
             // Handle checkboxes safely
@@ -223,9 +258,19 @@ function initNexusAdminBridge() {
             const maintenanceModeEl = settingsForm.querySelector('[name="maintenance_mode"]');
             data.maintenance_mode = maintenanceModeEl ? (maintenanceModeEl.checked ? '1' : '0') : '0';
 
-            nexusFetch('settings', 'POST', data).then(() => {
-                showToast('Infrastructure configuration saved.');
-                setTimeout(() => window.location.reload(), 1000);
+            nexusFetch('settings', 'POST', data).then((res) => {
+                if (res && (res.error || res.success === false)) {
+                    showToast(res.message || 'Failed to save configuration.', 'error');
+                    if (btn) {
+                        btn.innerText = 'Save Infrastructure';
+                        btn.classList.remove('opacity-50', 'pointer-events-none');
+                    }
+                } else {
+                    showToast('Infrastructure configuration saved.');
+                    setTimeout(() => window.location.reload(), 1000);
+                }
+            }).catch(err => {
+                // Fail silently or handle gracefully
             });
         });
     }
@@ -318,7 +363,7 @@ function initNexusAdminBridge() {
                     <button class="text-gray-600 hover:text-red-500 transition-colors nexus-step-delete">✕</button>
                 </div>
                 <p class="text-[#1e293b] font-bold">${name}</p>
-                <textarea placeholder="Define task..." class="nexus-step-task w-full bg-nexus-bg border border-nexus-border rounded-xl mt-3 p-3 text-xs text-[#1e293b] outline-none focus:border-nexus-violet h-20"></textarea>
+                <textarea placeholder="Define task..." class="nexus-step-task w-full bg-white border border-nexus-border rounded-xl mt-3 p-3 text-xs text-[#1e293b] outline-none focus:border-nexus-violet h-20"></textarea>
             `;
             if (canvas.querySelector('.text-center')) canvas.innerHTML = '';
             canvas.appendChild(step);
@@ -336,10 +381,22 @@ function initNexusAdminBridge() {
                     task_description: step.querySelector('.nexus-step-task').value
                 });
             });
-            if (steps.length === 0) return;
-            nexusFetch('workflows', 'POST', { steps: steps, name: 'Custom Workflow ' + Date.now() }).then(() => {
-                showToast('Multi-agent workflow orchestration saved.');
-                setTimeout(() => window.location.reload(), 1000);
+            if (steps.length === 0) {
+                showToast('Canvas must have at least 1 step to save.', 'error');
+                return;
+            }
+
+            const payload = { steps: steps, name: 'Custom Workflow ' + Date.now() };
+
+            nexusFetch('workflows', 'POST', payload).then((res) => {
+                if (res && (res.error || res.success === false)) {
+                    showToast(res.message || 'Failed to save workflow.', 'error');
+                } else {
+                    showToast('Multi-agent workflow orchestration saved.');
+                    setTimeout(() => window.location.reload(), 1000);
+                }
+            }).catch(err => {
+                // Fail silently or handle gracefully
             });
         });
     }
@@ -411,6 +468,17 @@ function initNexusAdminBridge() {
             }
         }
 
+        const deleteConvBtn = e.target.closest('.nexus-delete-conv');
+        if (deleteConvBtn) {
+            const id = deleteConvBtn.dataset.id;
+            if (confirm('Are you sure you want to permanently delete this archive session? This cannot be undone.')) {
+                nexusFetch(`conversations/${id}`, 'DELETE').then(() => {
+                    showToast('Session deleted.');
+                    setTimeout(() => window.location.reload(), 1000);
+                });
+            }
+        }
+
         const exportMDBtn = e.target.closest('.nexus-export-md');
         if (exportMDBtn) {
             const id = exportMDBtn.dataset.id;
@@ -442,6 +510,58 @@ function initNexusAdminBridge() {
                     nexusFetch(`employees/${id}`, 'DELETE').then(() => window.location.reload());
                 }, 400);
             }
+        }
+
+        const editAgentBtn = e.target.closest('.nexus-edit-agent');
+        if (editAgentBtn) {
+            const id = editAgentBtn.dataset.id;
+            nexusFetch(`employees/${id}`, 'GET').then(agent => {
+                if (agent) {
+                    const form = document.getElementById('nexus-hire-agent-form');
+                    if (form) {
+                        form.querySelector('#nexus-agent-id').value = agent.id;
+                        form.querySelector('input[name="name"]').value = agent.name || '';
+                        form.querySelector('input[name="position"]').value = agent.position || '';
+                        form.querySelector('select[name="department_id"]').value = agent.department_id || 0;
+                        form.querySelector('textarea[name="identity"]').value = agent.role_description || '';
+                        form.querySelector('textarea[name="mission"]').value = agent.prompt_template || '';
+                        form.querySelector('textarea[name="kpis"]').value = agent.kpis || '';
+                        form.querySelector('textarea[name="rules"]').value = agent.skills || '';
+                        form.querySelector('textarea[name="thinking_process"]').value = agent.thinking_process || '';
+                        form.querySelector('textarea[name="output_format"]').value = agent.output_format || '';
+                        form.querySelector('textarea[name="negative_prompts"]').value = agent.negative_prompts || '';
+                        form.querySelector('textarea[name="examples"]').value = agent.examples || '';
+
+                        // Parse model settings
+                        let settings = {};
+                        try {
+                            settings = typeof agent.model_settings === 'string' ? JSON.parse(agent.model_settings) : agent.model_settings;
+                        } catch(e) {}
+
+                        if (settings) {
+                            if (settings.model) form.querySelector('select[name="model"]').value = settings.model;
+                            if (settings.temperature !== undefined) form.querySelector('input[name="temperature"]').value = settings.temperature;
+                            if (settings.personality) form.querySelector('select[name="personality"]').value = settings.personality;
+                            if (settings.voice) form.querySelector('select[name="voice"]').value = settings.voice;
+                        }
+
+                        // Toggle advanced settings visible so they can see all populated fields
+                        const advFields = document.getElementById('nexus-advanced-brain-fields');
+                        if (advFields) advFields.classList.remove('hidden');
+
+                        // Scroll and style submit button
+                        const submitBtn = form.querySelector('button[type="submit"]');
+                        if (submitBtn) {
+                            submitBtn.innerText = 'Update Agent Profile';
+                            submitBtn.classList.remove('bg-accent');
+                            submitBtn.classList.add('bg-green-500');
+                        }
+
+                        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        showToast('Agent profile loaded for editing.');
+                    }
+                }
+            });
         }
 
         // Dept Deletion
@@ -971,14 +1091,24 @@ function initNexusAdminBridge() {
     if (createDeptForm) {
         createDeptForm.addEventListener('submit', function(e) {
             e.preventDefault();
+
             const btn = createDeptForm.querySelector('button[type="submit"]');
             btn.innerText = 'Structuring Organization...';
             btn.classList.add('opacity-50', 'pointer-events-none');
 
             const data = Object.fromEntries(new FormData(createDeptForm).entries());
-            nexusFetch('departments', 'POST', data).then(() => {
-                showToast('Organizational department initialized.');
-                setTimeout(() => window.location.reload(), 1000);
+
+            nexusFetch('departments', 'POST', data).then((res) => {
+                if (res && (res.error || res.success === false)) {
+                    showToast(res.message || 'Failed to initialize department.', 'error');
+                    btn.innerText = 'Initialize Department';
+                    btn.classList.remove('opacity-50', 'pointer-events-none');
+                } else {
+                    showToast('Organizational department initialized.');
+                    setTimeout(() => window.location.reload(), 1000);
+                }
+            }).catch(err => {
+                // Fail silently or handle gracefully
             });
         });
     }

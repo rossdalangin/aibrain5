@@ -371,6 +371,7 @@ class AdminRenderer {
 			if ( wp_verify_nonce( $_POST['nexus_ai_hire_nonce'], 'nexus_ai_hire_save' ) ) {
 				$params = $_POST;
 				$repo = new \NexusAI\Workforce\Repositories\EmployeeRepository();
+				$agent_id = isset( $params['agent_id'] ) ? absint( $params['agent_id'] ) : 0;
 				$data = [
 					'name'             => sanitize_text_field( $params['name'] ?? '' ),
 					'position'         => sanitize_text_field( $params['position'] ?? '' ),
@@ -392,13 +393,32 @@ class AdminRenderer {
 					] ),
 				];
 
-				$id = $repo->create( $data );
-				( new \NexusAI\Workforce\Utils\AuditLogger() )->log( 'employee_hired', "Deployed new AI agent: {$data['name']} as {$data['position']}", $id );
-				echo '<div class="notice notice-success is-dismissible" style="background:#10b981; color:#fff; padding:15px; border-radius:12px; margin-bottom:20px; font-weight:bold; box-shadow:0 10px 15px -3px rgba(16,185,129,0.2);">AI Agent deployed successfully.</div>';
+				if ( $agent_id > 0 ) {
+					$repo->update( $agent_id, $data );
+					( new \NexusAI\Workforce\Utils\AuditLogger() )->log( 'employee_updated', "Updated AI agent profile: {$data['name']} as {$data['position']}", $agent_id );
+					echo '<div class="notice notice-success is-dismissible" style="background:#10b981; color:#fff; padding:15px; border-radius:12px; margin-bottom:20px; font-weight:bold; box-shadow:0 10px 15px -3px rgba(16,185,129,0.2);">AI Agent updated successfully.</div>';
+				} else {
+					$id = $repo->create( $data );
+					( new \NexusAI\Workforce\Utils\AuditLogger() )->log( 'employee_hired', "Deployed new AI agent: {$data['name']} as {$data['position']}", $id );
+					echo '<div class="notice notice-success is-dismissible" style="background:#10b981; color:#fff; padding:15px; border-radius:12px; margin-bottom:20px; font-weight:bold; box-shadow:0 10px 15px -3px rgba(16,185,129,0.2);">AI Agent deployed successfully.</div>';
+				}
 			}
 		}
 
 		echo $this->get_brand_styles();
+		global $wpdb;
+		$active_plan = \NexusAI\Workforce\API\BillingController::get_verified_plan();
+		$agent_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ai_employees WHERE is_active = 1" ) ?: 0;
+		$limits = [
+			'starter'    => 1,
+			'free'       => 1,
+			'pro'        => 10,
+			'agency'     => 100,
+			'enterprise' => 999999,
+		];
+		$limit = $limits[ strtolower( $active_plan ) ] ?? 1;
+		$limit_reached = $agent_count >= $limit;
+		$limit_display = $active_plan === 'enterprise' ? 'Unlimited' : (string) $limit;
 		?>
 		<div class="nexus-admin-body p-10 theme-workforce animate-fade-in-up">
 			<div class="mb-10 flex justify-between items-end">
@@ -411,6 +431,26 @@ class AdminRenderer {
 					<button class="nexus-tab-btn px-6 py-2 rounded-lg text-sm font-bold bg-accent text-[#1e293b]" data-tab="hiring">In-House</button>
 					<button class="nexus-tab-btn px-6 py-2 rounded-lg text-sm font-bold text-gray-400 hover:text-[#1e293b] transition-all" data-tab="marketplace">Global Marketplace</button>
 				</div>
+			</div>
+
+			<!-- Workspace Limit Indicator Banner -->
+			<div class="glass-panel p-6 rounded-2xl border border-nexus-border mb-8 flex justify-between items-center <?php echo $limit_reached ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'; ?>" style="margin-bottom: 30px;">
+				<div class="flex items-center gap-4">
+					<div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg <?php echo $limit_reached ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-500'; ?>">
+						📊
+					</div>
+					<div>
+						<h3 class="font-bold text-sm <?php echo $limit_reached ? 'text-red-700' : 'text-green-700'; ?> uppercase tracking-wide">Workspace Capacity limits: <?php echo $agent_count; ?> / <?php echo esc_html($limit_display); ?> Deployed</h3>
+						<p class="text-xs text-gray-500 mt-1">
+							<?php if ($limit_reached) : ?>
+								<strong class="text-red-600">Plan limit reached.</strong> You cannot deploy new agents. Please upgrade under Plans & Billing or terminate an existing agent first.
+							<?php else : ?>
+								You have remaining agent slots available on the <strong><?php echo strtoupper($active_plan); ?></strong> plan.
+							<?php endif; ?>
+						</p>
+					</div>
+				</div>
+				<a href="<?php echo admin_url( 'admin.php?page=nexus-ai-workforce-billing' ); ?>" class="text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-xl bg-accent text-[#1e293b] hover:opacity-90 transition-all nexus-btn-vibrant">Plans & Billing</a>
 			</div>
 
 			<div class="nexus-step-guide">
@@ -501,6 +541,7 @@ class AdminRenderer {
 
 					<form id="nexus-hire-agent-form" method="POST" class="space-y-8">
 						<?php wp_nonce_field( 'nexus_ai_hire_save', 'nexus_ai_hire_nonce' ); ?>
+						<input type="hidden" name="agent_id" id="nexus-agent-id" value="0">
 						<!-- Prompt Preview Toggle -->
 						<div class="flex justify-end mb-2">
 							<button type="button" id="nexus-toggle-prompt-preview" class="text-[10px] font-bold text-accent uppercase tracking-widest hover:underline">Show Master Prompt Preview</button>
@@ -661,7 +702,10 @@ class AdminRenderer {
 										<p class="font-bold text-accent"><?php echo esc_html( $a['name'] ); ?></p>
 										<p class="text-[10px] text-gray-400 uppercase"><?php echo esc_html( $a['position'] ); ?></p>
 									</div>
-									<button class="nexus-delete-agent opacity-0 group-hover:opacity-100 text-red-500 text-xs transition-all" data-id="<?php echo (int) $a['id']; ?>">Terminate</button>
+									<div class="flex gap-3 items-center opacity-0 group-hover:opacity-100 transition-all">
+										<button type="button" class="nexus-edit-agent text-accent text-xs font-bold" data-id="<?php echo (int) $a['id']; ?>">Edit</button>
+										<button type="button" class="nexus-delete-agent text-red-500 text-xs font-bold" data-id="<?php echo (int) $a['id']; ?>">Terminate</button>
+									</div>
 								</div>
 							<?php endforeach; ?>
 							<?php if ( empty( $active_agents ) ) : ?>
@@ -1219,38 +1263,38 @@ class AdminRenderer {
 
 			<!-- Visual Builder Modal -->
 			<div id="nexus-visual-builder-modal" class="fixed inset-0 z-[9999] hidden">
-				<div class="absolute inset-0 bg-black/95 backdrop-blur-xl"></div>
-				<div class="absolute inset-8 glass-panel rounded-3xl border border-nexus-border flex overflow-hidden shadow-2xl">
-					<div class="w-80 border-r border-nexus-border bg-[#f8fafc] flex flex-col p-8">
-						<div class="flex gap-2 mb-6 bg-black/20 p-1 rounded-lg">
+				<div class="absolute inset-0 bg-black/80 backdrop-blur-md"></div>
+				<div class="absolute inset-8 bg-white border border-gray-200 flex overflow-hidden shadow-2xl rounded-3xl">
+					<div class="w-80 border-r border-gray-200 bg-[#f8fafc] flex flex-col p-8">
+						<div class="flex gap-2 mb-6 bg-gray-200 p-1 rounded-lg">
 							<button class="flex-1 text-[10px] font-bold uppercase py-2 rounded bg-accent text-[#1e293b]">Pool</button>
 							<button class="flex-1 text-[10px] font-bold uppercase py-2 rounded text-gray-500 hover:text-[#1e293b]">Presets</button>
 						</div>
 						<h3 class="font-bold text-xl text-[#1e293b] mb-6 uppercase tracking-widest text-xs opacity-50">Agent Pool</h3>
 						<div class="flex-1 overflow-y-auto space-y-4">
 							<?php foreach ( $agents as $agent ) : ?>
-								<div class="nexus-draggable-agent p-4 rounded-xl bg-nexus-elevated border border-nexus-border cursor-grab active:cursor-grabbing hover:border-accent transition-all group" draggable="true" data-id="<?php echo (int) $agent['id']; ?>">
+								<div class="nexus-draggable-agent p-4 rounded-xl bg-white border border-gray-200 cursor-grab active:cursor-grabbing hover:border-accent transition-all group" draggable="true" data-id="<?php echo (int) $agent['id']; ?>">
 									<p class="font-bold text-sm text-[#1e293b] group-hover:text-accent"><?php echo esc_html( $agent['name'] ); ?></p>
 									<p class="text-[10px] text-gray-500 uppercase mt-1"><?php echo esc_html( $agent['position'] ); ?></p>
 								</div>
 							<?php endforeach; ?>
 						</div>
 					</div>
-					<div class="flex-1 bg-nexus-bg p-12 flex flex-col bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]">
+					<div class="flex-1 bg-white p-12 flex flex-col bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" style="background-color: #f8fafc;">
 						<div class="flex justify-between items-center mb-12">
 							<div>
 								<h2 class="text-3xl font-bold text-[#1e293b] uppercase tracking-tighter">Strategic Canvas</h2>
 								<p class="text-xs text-gray-500 mt-1">Establish the execution sequence for your AI workforce.</p>
 							</div>
 							<div class="flex gap-4">
-								<button id="nexus-clear-canvas" class="text-gray-400 hover:text-red-500 bg-[#f8fafc]/5 px-6 py-2 rounded-xl text-xs font-bold transition-all">Clear Canvas</button>
+								<button id="nexus-clear-canvas" class="text-gray-700 hover:text-red-600 bg-gray-200 hover:bg-gray-300 px-6 py-2 rounded-xl text-xs font-bold transition-all">Clear Canvas</button>
 								<button id="nexus-save-workflow-btn" class="bg-accent text-[#1e293b] px-8 py-3 rounded-xl font-bold hover:opacity-90 transition-all nexus-btn-vibrant">Save Workflow</button>
-								<button id="nexus-close-builder" onclick="document.getElementById('nexus-visual-builder-modal').classList.add('hidden')" class="text-gray-400 hover:text-red-500 bg-[#f8fafc]/5 px-6 py-2 rounded-xl text-xs font-bold transition-all border border-white/10">Exit Builder</button>
+								<button id="nexus-close-builder" onclick="document.getElementById('nexus-visual-builder-modal').classList.add('hidden')" class="text-gray-700 hover:text-red-600 bg-gray-200 hover:bg-gray-300 px-6 py-2 rounded-xl text-xs font-bold transition-all border border-gray-300">Exit Builder</button>
 							</div>
 						</div>
-						<div id="nexus-workflow-canvas" class="flex-1 border-4 border-dashed border-nexus-border rounded-3xl flex items-center justify-center relative bg-black/20">
+						<div id="nexus-workflow-canvas" class="flex-1 border-4 border-dashed border-gray-300 rounded-3xl flex items-center justify-center relative bg-white shadow-inner">
 							<div class="text-center">
-								<p class="text-gray-500 font-bold uppercase tracking-widest text-sm">Drop Agents Here to Initialize Sequence</p>
+								<p class="text-gray-400 font-bold uppercase tracking-widest text-sm">Drop Agents Here to Initialize Sequence</p>
 							</div>
 						</div>
 					</div>
@@ -1424,6 +1468,7 @@ class AdminRenderer {
 										<button class="nexus-rename-conv bg-[#f8fafc]/5 hover:text-accent text-gray-500 px-2 py-1 rounded text-[9px] font-bold transition-all" data-id="<?php echo (int) $conv['id']; ?>" data-title="<?php echo esc_attr( $conv['title'] ); ?>">Rename</button>
 										<button class="nexus-view-transcript bg-[#f8fafc]/5 hover:bg-[#f8fafc]/10 text-[#1e293b] px-4 py-1 rounded-lg text-[10px] font-bold transition-all ml-2" data-id="<?php echo (int) $conv['id']; ?>" data-title="<?php echo esc_attr( $conv['title'] ); ?>">View Transcript</button>
 										<button class="nexus-export-md bg-accent/20 hover:bg-accent text-accent hover:text-black px-4 py-1 rounded-lg text-[10px] font-bold transition-all ml-2" data-id="<?php echo (int) $conv['id']; ?>" data-title="<?php echo esc_attr( $conv['title'] ); ?>">Export MD</button>
+										<button class="nexus-delete-conv bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white px-2 py-1 rounded text-[9px] font-bold transition-all ml-2" data-id="<?php echo (int) $conv['id']; ?>">Delete</button>
 									</td>
 								</tr>
 							<?php endforeach; ?>
@@ -1462,9 +1507,10 @@ class AdminRenderer {
 		$display_title = $this->settings->get( 'platform_title', 'Nexus AI' );
 
 		// Load dynamic pricing and base configurations from settings
-		$pro_price    = get_option( 'nexus_plan_pro_price', '497.00' );
-		$agency_price = get_option( 'nexus_plan_agency_price', '997.00' );
-		$currency     = get_option( 'nexus_payment_currency', 'USD' );
+		$pro_price        = get_option( 'nexus_plan_pro_price', '197.00' );
+		$agency_price     = get_option( 'nexus_plan_agency_price', '497.00' );
+		$enterprise_price = get_option( 'nexus_plan_enterprise_price', '997.00' );
+		$currency         = get_option( 'nexus_payment_currency', 'USD' );
 		$symbol       = $currency === 'EUR' ? '€' : ($currency === 'GBP' ? '£' : '$');
 		?>
 		<div class="nexus-admin-body p-10 theme-overview animate-fade-in-up">
@@ -1551,7 +1597,7 @@ class AdminRenderer {
 				<!-- Enterprise -->
 				<div class="glass-panel p-8 rounded-3xl border border-nexus-border flex flex-col h-full bg-nexus-violet/5 hover:border-nexus-violet transition-all border-beam active">
 					<h3 class="text-xl font-bold text-[#1e293b] mb-2">Enterprise</h3>
-					<p class="text-3xl font-black text-[#1e293b] mb-6 italic">Custom</p>
+					<p class="text-3xl font-black text-[#1e293b] mb-6"><?php echo esc_html($symbol . $enterprise_price); ?><span class="text-sm text-gray-500 font-normal">/mo</span></p>
 					<ul class="space-y-4 text-sm text-gray-400 mb-10 flex-1">
 						<li class="flex items-center gap-2"><svg class="w-4 h-4 text-nexus-violet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Local Ollama Hosting</li>
 						<li class="flex items-center gap-2"><svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Custom SLA</li>
@@ -1579,7 +1625,12 @@ class AdminRenderer {
 								<td class="py-4 px-2 font-mono">#INV-88291</td>
 								<td class="py-4 px-2"><?php echo date('M d, Y'); ?></td>
 								<td class="py-4 px-2 text-[#1e293b] font-bold">$<?php
-									$prices = ['starter' => '197.00', 'pro' => '497.00', 'agency' => '997.00'];
+									$prices = [
+										'starter'    => '0.00',
+										'pro'        => $pro_price,
+										'agency'     => $agency_price,
+										'enterprise' => $enterprise_price
+									];
 									echo $prices[$active_plan] ?? '0.00';
 								?></td>
 								<td class="py-4 px-2 text-green-500 font-bold uppercase text-[10px]">Paid</td>
@@ -1793,6 +1844,44 @@ class AdminRenderer {
 					<button class="nexus-complete-lesson w-full <?php echo in_array('automations', $completed) ? 'bg-green-500 text-[#1e293b]' : 'bg-accent/20 text-accent'; ?> font-bold py-3 rounded-xl hover:opacity-90 transition-all" data-id="automations">
 						<?php echo in_array('automations', $completed) ? 'Completed ✓' : 'Complete Lesson'; ?>
 					</button>
+				</div>
+			</div>
+
+			<!-- Premium Playbook & Cheat Sheet Section -->
+			<div class="glass-panel p-8 rounded-3xl border border-nexus-border mt-12 bg-white">
+				<h2 class="text-2xl font-bold text-[#1e293b] mb-2">Elite Prompting Playbook & Core SOPs</h2>
+				<p class="text-sm text-gray-500 mb-8">Copy premium, battle-tested prompt templates and SOP constructs directly into your AI agent definitions to instantly boost workspace effectiveness.</p>
+
+				<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+					<div class="p-6 rounded-2xl bg-gray-50 border border-gray-200">
+						<h3 class="font-bold text-lg text-nexus-violet mb-3 flex items-center gap-2">
+							<svg class="w-5 h-5 text-nexus-violet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+							CEO Prompt Template
+						</h3>
+						<p class="text-xs text-gray-500 mb-4">First-principles thinking focused on financial sustainability and ROI maximization.</p>
+						<pre class="bg-white border border-gray-200 p-4 rounded-xl text-[11px] text-gray-700 font-mono h-32 overflow-y-auto mb-4 select-all">"You are Alexander, Chief Strategy Officer. Analyze all departmental reports using First Principles. Your core objective is operating margin optimization and strategy velocity. Avoid generic operational suggestions."</pre>
+						<span class="text-[10px] text-gray-400 font-bold uppercase">Click text block to select & copy</span>
+					</div>
+
+					<div class="p-6 rounded-2xl bg-gray-50 border border-gray-200">
+						<h3 class="font-bold text-lg text-nexus-blue mb-3 flex items-center gap-2">
+							<svg class="w-5 h-5 text-nexus-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.003 9.003 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+							CMO Prompt Template
+						</h3>
+						<p class="text-xs text-gray-500 mb-4">Growth hacking, customer acquisition cost reduction, and ad CTR maximization.</p>
+						<pre class="bg-white border border-gray-200 p-4 rounded-xl text-[11px] text-gray-700 font-mono h-32 overflow-y-auto mb-4 select-all">"You are Elena, Growth Architect. Meticulously analyze user acquisition funnels. Build feedback loops. Optimize conversion rates and minimize customer CAC. Tone must be highly strategic and data-driven."</pre>
+						<span class="text-[10px] text-gray-400 font-bold uppercase">Click text block to select & copy</span>
+					</div>
+
+					<div class="p-6 rounded-2xl bg-gray-50 border border-gray-200">
+						<h3 class="font-bold text-lg text-nexus-gold mb-3 flex items-center gap-2">
+							<svg class="w-5 h-5 text-nexus-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+							CTO Prompt Template
+						</h3>
+						<p class="text-xs text-gray-500 mb-4">Zero-trust security modeling, database optimization, and high performance architecture.</p>
+						<pre class="bg-white border border-gray-200 p-4 rounded-xl text-[11px] text-gray-700 font-mono h-32 overflow-y-auto mb-4 select-all">"You are Marcus, Systems Architect. Evaluate code scaling parameters, API response rates, and data encryption vectors. Ensure full compliance with strict database constraints and WP safety standards."</pre>
+						<span class="text-[10px] text-gray-400 font-bold uppercase">Click text block to select & copy</span>
+					</div>
 				</div>
 			</div>
 		</div>
